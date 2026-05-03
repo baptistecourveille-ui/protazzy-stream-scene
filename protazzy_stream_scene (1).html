@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Protazzy – GrayZone</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Share+Tech+Mono&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root {
+  --green: #4ee87a;
+  --red: #ff3f3f;
+  --red-bg: rgba(255,63,63,0.1);
+  --muted: #3a5545;
+  --text: #e2f0e8;
+  --pvp: #ff6535;
+  --pvp-glow: rgba(255,101,53,0.3);
+}
+
+body {
+  width:1920px; height:1080px;
+  background:transparent;
+  overflow:hidden;
+  position:relative;
+  font-family:'Barlow Condensed',sans-serif;
+}
+
+/* grid */
+.grid {
+  position:absolute; inset:0; pointer-events:none; z-index:1;
+  background-image:
+    linear-gradient(rgba(78,232,122,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(78,232,122,0.02) 1px, transparent 1px);
+  background-size:88px 88px;
+}
+
+/* noise */
+.noise {
+  position:absolute; inset:0; z-index:2; opacity:0.03; pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:200px;
+  animation:nd .12s steps(1) infinite;
+}
+@keyframes nd{0%{background-position:0 0}25%{background-position:-14px 9px}50%{background-position:9px -14px}75%{background-position:-9px -9px}100%{background-position:0 0}}
+
+/* scan */
+.scan {
+  position:absolute; left:0; right:0; height:1px; z-index:3; pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(78,232,122,0.18) 40%,rgba(78,232,122,0.32) 50%,rgba(78,232,122,0.18) 60%,transparent);
+  animation:sc 9s linear infinite;
+}
+@keyframes sc{0%{top:0;opacity:0}4%{opacity:1}96%{opacity:1}100%{top:1080px;opacity:0}}
+
+/* corners */
+.corner{position:absolute;width:34px;height:34px;border-color:var(--green);border-style:solid;opacity:0.26;}
+.corner::after{content:'';position:absolute;width:5px;height:5px;background:var(--green);border-radius:50%;opacity:0.8;}
+.c-tl{top:16px;left:16px;border-width:2px 0 0 2px;}.c-tl::after{top:-2px;left:-2px;}
+.c-tr{top:16px;right:16px;border-width:2px 2px 0 0;}.c-tr::after{top:-2px;right:-2px;}
+.c-bl{bottom:16px;left:16px;border-width:0 0 2px 2px;}.c-bl::after{bottom:-2px;left:-2px;}
+.c-br{bottom:16px;right:16px;border-width:0 2px 2px 0;}.c-br::after{bottom:-2px;right:-2px;}
+
+/* rails */
+.rail{position:absolute;top:110px;bottom:84px;width:2px;overflow:hidden;}
+.rail-l{left:16px;}.rail-r{right:16px;}
+.rail-track{width:100%;height:100%;background:linear-gradient(180deg,var(--green) 0%,rgba(78,232,122,0.18) 45%,rgba(78,232,122,0.03) 80%,transparent 100%);}
+.rail-beam{position:absolute;top:-80px;left:0;right:0;height:80px;background:linear-gradient(180deg,transparent,rgba(78,232,122,0.6),transparent);animation:rb 6s linear infinite;}
+.rail-r .rail-beam{animation-delay:-3s;}
+@keyframes rb{0%{top:-80px}100%{top:100%}}
+
+/* glows */
+.glow-t{position:absolute;top:0;left:50%;transform:translateX(-50%);width:860px;height:8px;z-index:4;background:radial-gradient(ellipse 55% 100% at 50% 0%,rgba(78,232,122,0.36),transparent);filter:blur(7px);animation:gb 3.5s ease-in-out infinite;}
+.glow-b{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:660px;height:8px;z-index:4;background:radial-gradient(ellipse 55% 100% at 50% 100%,rgba(78,232,122,0.26),transparent);filter:blur(7px);animation:gb 3.5s ease-in-out infinite 1.2s;}
+@keyframes gb{0%,100%{opacity:0.5}50%{opacity:1}}
+
+/* ===== TOP BAR ===== */
+.top {
+  position:absolute; top:0; left:0; right:0; height:110px;
+  background:linear-gradient(180deg,rgba(3,6,4,0.99) 0%,rgba(4,8,5,0.95) 60%,transparent 100%);
+  display:flex; align-items:center; justify-content:center;
+  z-index:10;
+}
+.top::after {
+  content:''; position:absolute; bottom:17px; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,
+    transparent 0%, transparent 2%,
+    rgba(78,232,122,0.15) 6%,
+    var(--green) 26%,
+    rgba(78,232,122,0.95) 50%,
+    var(--green) 74%,
+    rgba(78,232,122,0.15) 94%,
+    transparent 98%, transparent 100%
+  );
+  animation:sl 4s ease-in-out infinite;
+}
+@keyframes sl{0%,100%{opacity:0.5}50%{opacity:1;filter:drop-shadow(0 0 5px var(--green));}}
+
+.top-inner {
+  display:flex; align-items:center; justify-content:center;
+  padding-bottom:14px; position:relative; z-index:1;
+}
+
+/* ===== VERTICAL BAR (reusable) ===== */
+.vbar {
+  width:2px;
+  height:56px;
+  flex-shrink:0;
+  background:linear-gradient(180deg,
+    transparent 0%,
+    var(--green) 20%,
+    var(--green) 80%,
+    transparent 100%
+  );
+  box-shadow: 0 0 8px rgba(78,232,122,0.45), 0 0 20px rgba(78,232,122,0.15);
+  border-radius:2px;
+}
+
+/* ===== GAME BLOCK ===== */
+.game-block {
+  display:flex; flex-direction:column; align-items:center;
+  padding: 0 56px;
+}
+.game-eyebrow {
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px; letter-spacing:7px; color:var(--green); opacity:0.46; margin-bottom:3px;
+}
+.game-title {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:62px; font-weight:800;
+  line-height:1; letter-spacing:4px;
+  color:var(--text); white-space:nowrap; text-transform:uppercase;
+}
+.game-title .hi {
+  color:var(--green);
+  text-shadow:0 0 16px rgba(78,232,122,0.6),0 0 44px rgba(78,232,122,0.2);
+}
+
+/* ===== CENTER BADGE ===== */
+.center {
+  display:flex; flex-direction:column; align-items:center;
+  gap:8px; padding:0 56px; flex-shrink:0;
+}
+.live-pill {
+  display:flex; align-items:center; gap:9px;
+  background:var(--red-bg);
+  border:1px solid rgba(255,63,63,0.3);
+  padding:5px 18px; border-radius:1px;
+}
+.live-dot {
+  width:7px; height:7px; border-radius:50%; background:var(--red);
+  animation:pd 1.3s ease-in-out infinite;
+}
+@keyframes pd{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(255,63,63,0.6)}50%{opacity:0.75;box-shadow:0 0 0 5px rgba(255,63,63,0)}}
+.live-text {
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px; letter-spacing:5px; color:var(--red);
+}
+.twitch-url {
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px; letter-spacing:3px; color:var(--muted);
+}
+.twitch-url span{color:var(--green);opacity:0.7;}
+
+/* ===== STREAMER BLOCK ===== */
+.streamer-block {
+  display:flex; flex-direction:column; align-items:center;
+  padding:0 56px;
+}
+.streamer-eyebrow {
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px; letter-spacing:7px; color:var(--green); opacity:0.46; margin-bottom:3px;
+}
+.streamer-name {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:62px; font-weight:800;
+  letter-spacing:5px; line-height:1;
+  color:#fff; white-space:nowrap; text-transform:uppercase;
+}
+.streamer-name .hi {
+  color:var(--green);
+  text-shadow:0 0 16px rgba(78,232,122,0.6),0 0 44px rgba(78,232,122,0.2);
+}
+
+/* ===== BOTTOM BAR ===== */
+.bottom {
+  position:absolute; bottom:0; left:0; right:0; height:82px;
+  background:linear-gradient(0deg,rgba(3,6,4,0.99) 0%,rgba(4,8,5,0.9) 60%,transparent 100%);
+  z-index:10;
+}
+.bottom::before {
+  content:''; position:absolute; top:16px; left:0; right:0; height:1px;
+  background:linear-gradient(90deg,
+    transparent 0%, transparent 2%,
+    rgba(78,232,122,0.1) 6%,
+    var(--green) 26%,
+    rgba(78,232,122,0.88) 50%,
+    var(--green) 74%,
+    rgba(78,232,122,0.1) 94%,
+    transparent 98%, transparent 100%
+  );
+  opacity:0.58;
+}
+
+/* stats — centré, 2 cellules seulement */
+.stats {
+  position:absolute; bottom:12px; left:50%; transform:translateX(-50%);
+  display:flex; align-items:stretch; gap:2px;
+}
+.stat {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:5px 52px;
+  background:rgba(3,8,5,0.88);
+  border:1px solid rgba(78,232,122,0.08);
+  position:relative; overflow:hidden;
+}
+.stat::before {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(90deg,transparent,rgba(78,232,122,0.04),transparent);
+  transform:translateX(-100%);
+  animation:ss 5s ease-in-out infinite;
+}
+.stat:nth-child(1)::before{animation-delay:0s;}
+.stat:nth-child(3)::before{animation-delay:2.5s;}
+@keyframes ss{0%,65%,100%{transform:translateX(-100%)}35%{transform:translateX(220%)}}
+
+.stat-lbl {
+  font-family:'Share Tech Mono',monospace;
+  font-size:8px; letter-spacing:4px; color:var(--green); opacity:0.34;
+  text-transform:uppercase; margin-bottom:2px;
+}
+.stat-val {
+  font-family:'Barlow Condensed',sans-serif;
+  font-size:26px; font-weight:700; letter-spacing:3px; text-transform:uppercase;
+  color:rgba(205,230,214,0.9);
+}
+.stat-val.pvp {
+  color:var(--pvp);
+  text-shadow:0 0 12px var(--pvp-glow),0 0 26px rgba(255,101,53,0.1);
+  animation:pp 2.2s ease-in-out infinite;
+}
+@keyframes pp{0%,100%{opacity:1}50%{opacity:0.72}}
+
+.stat-sep{width:2px;background:var(--green);opacity:0.15;flex-shrink:0;box-shadow:0 0 6px rgba(78,232,122,0.3);}
+
+/* socials */
+.socials {
+  position:absolute; bottom:20px; right:50px;
+  display:flex; align-items:center; gap:20px;
+}
+.soc {
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px; letter-spacing:3px; color:var(--muted);
+  display:flex; align-items:center; gap:6px;
+}
+.soc-tag{color:var(--green);opacity:0.55;}
+.soc-line{width:1px;height:13px;background:rgba(78,232,122,0.15);}
+
+/* sys */
+.sys {
+  position:absolute; bottom:22px; left:50px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px; letter-spacing:5px; color:var(--muted); opacity:0.36;
+}
+</style>
+</head>
+<body>
+
+<div class="grid"></div>
+<div class="noise"></div>
+<div class="scan"></div>
+<div class="glow-t"></div>
+<div class="glow-b"></div>
+
+<div class="corner c-tl"></div>
+<div class="corner c-tr"></div>
+<div class="corner c-bl"></div>
+<div class="corner c-br"></div>
+
+<div class="rail rail-l"><div class="rail-track"><div class="rail-beam"></div></div></div>
+<div class="rail rail-r"><div class="rail-track"><div class="rail-beam"></div></div></div>
+
+<!-- TOP BAR -->
+<div class="top">
+  <div class="top-inner">
+
+    <!-- GRAYZONE -->
+    <div class="game-block">
+      <div class="game-eyebrow">TACTICAL EXTRACTION</div>
+      <div class="game-title">GRAY<span class="hi">ZONE</span> WARFARE</div>
+    </div>
+
+    <!-- BARRE VERTE -->
+    <div class="vbar"></div>
+
+    <!-- EN DIRECT -->
+    <div class="center">
+      <div class="live-pill">
+        <div class="live-dot"></div>
+        <div class="live-text">EN DIRECT</div>
+      </div>
+      <div class="twitch-url"><span>twitch.tv/</span>Protazzy</div>
+    </div>
+
+    <!-- BARRE VERTE -->
+    <div class="vbar"></div>
+
+    <!-- PROTAZZY -->
+    <div class="streamer-block">
+      <div class="streamer-eyebrow">STREAMER</div>
+      <div class="streamer-name"><span class="hi">PROT</span>AZZY</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- BOTTOM BAR -->
+<div class="bottom">
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-lbl">Faction</div>
+      <div class="stat-val">LAMANG</div>
+    </div>
+    <div class="stat-sep"></div>
+    <div class="stat">
+      <div class="stat-lbl">Mode</div>
+      <div class="stat-val pvp">PVP</div>
+    </div>
+  </div>
+
+  <div class="socials">
+    <div class="soc"><span class="soc-tag">TTV</span>Protazzy</div>
+    <div class="soc-line"></div>
+    <div class="soc"><span class="soc-tag">TWT</span>@Protazzy</div>
+    <div class="soc-line"></div>
+    <div class="soc"><span class="soc-tag">DSC</span>discord.gg/Protazzy</div>
+  </div>
+
+  <div class="sys">TACTICAL-OPS · v2.0</div>
+</div>
+
+</body>
+</html>
